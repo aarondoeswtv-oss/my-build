@@ -1,0 +1,355 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Subscription Positioning Map</title>
+<style>
+:root {
+  --bg: #f3f5f8;
+  --card: #ffffff;
+  --ink: #14202b;
+  --muted: #566574;
+  --line: #cfd8e1;
+  --halo: #f3f5f8;
+  --q-lh: #e4f0f5;
+  --q-hh: #eae8f6;
+  --q-ll: #eef0ec;
+  --q-hl: #f6ebe2;
+  --c-ba: #2f63b5;
+  --c-hf: #3b8a52;
+  --c-ec: #e0560f;
+  --ws: #b98300;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f161d; --card: #17212b; --ink: #e8eef4; --muted: #9aabba; --line: #33424f; --halo: #0f161d;
+    --q-lh: #16303a; --q-hh: #241f3b; --q-ll: #1b2420; --q-hl: #35241a;
+    --c-ba: #6b9ae8; --c-hf: #62c07c; --c-ec: #ff8a4c; --ws: #f0b429;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f161d; --card: #17212b; --ink: #e8eef4; --muted: #9aabba; --line: #33424f; --halo: #0f161d;
+  --q-lh: #16303a; --q-hh: #241f3b; --q-ll: #1b2420; --q-hl: #35241a;
+  --c-ba: #6b9ae8; --c-hf: #62c07c; --c-ec: #ff8a4c; --ws: #f0b429;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.45 var(--font);
+  padding-block: 24px 32px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 1080px; margin: 0 auto; }
+h1 { font-size: clamp(1.4rem, 4.5vw, 2rem); line-height: 1.15; margin: 0 0 6px; text-wrap: balance; }
+.sub { color: var(--muted); margin: 0 0 6px; }
+.demo { font-size: 0.875rem; color: var(--muted); margin: 0 0 20px; }
+
+.layout { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr) 380px; align-items: start; }
+}
+.mapcol { min-width: 0; }
+
+#map { display: block; width: 100%; max-width: 680px; height: auto; aspect-ratio: 1 / 1; }
+.q-lh { fill: var(--q-lh); }
+.q-hh { fill: var(--q-hh); }
+.q-ll { fill: var(--q-ll); }
+.q-hl { fill: var(--q-hl); }
+.frame { fill: none; stroke: var(--line); stroke-width: 2; }
+.grid { stroke: var(--line); stroke-width: 1.5; fill: none; }
+.ax { font: 700 17px var(--font); fill: var(--ink); }
+.ax2 { font: 400 16px var(--font); fill: var(--muted); }
+.ql { font: 600 15px var(--font); fill: var(--muted); }
+.ql.dim { opacity: 0; }
+.wsrect { fill: var(--ws); fill-opacity: 0.2; stroke: var(--ws); stroke-width: 3; stroke-dasharray: 10 7; }
+.wst { font: 700 20px var(--font); fill: var(--ink); text-anchor: middle; }
+.wst2 { font: 600 17px var(--font); fill: var(--ink); text-anchor: middle; }
+.dot { cursor: pointer; outline: none; }
+.dot .main { stroke: var(--halo); stroke-width: 3; }
+.dot .hit { fill: transparent; }
+.dot.sel .main, .dot:focus-visible .main { stroke: var(--ink); stroke-width: 4; }
+.dl { font: 700 18px var(--font); fill: var(--ink); paint-order: stroke; stroke: var(--halo); stroke-width: 5; stroke-linejoin: round; }
+
+#note { margin: 12px 0 0; min-height: 3em; max-width: 680px; }
+
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; min-width: 0; }
+.panel h2 { font-size: 1.05rem; margin: 0 0 10px; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+thead th { font-size: 0.8rem; font-weight: 600; color: var(--muted); line-height: 1.25; }
+thead th small { display: block; font-weight: 400; }
+tbody th { font-weight: 600; }
+tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
+.sw { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 8px; vertical-align: baseline; }
+input[type="number"] {
+  width: 4.5rem;
+  font: inherit;
+  padding: 8px;
+  text-align: center;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+input[type="number"]:focus-visible, .btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.btn {
+  font: inherit;
+  font-weight: 600;
+  margin-top: 16px;
+  padding: 10px 16px;
+  border-radius: 8px;
+  border: 2px solid var(--ink);
+  background: var(--ink);
+  color: var(--bg);
+  cursor: pointer;
+}
+.btn[aria-pressed="true"] { background: transparent; color: var(--ink); }
+#ws { margin: 12px 0 0; min-height: 1.5em; font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+<div class="wrap">
+  <h1>Subscription Service Positioning Map</h1>
+  <p class="sub">Price Tier vs. Convenience &amp; Prep Effort</p>
+  <p class="demo">Class demo. Nothing you type is sent or saved.</p>
+
+  <div class="layout">
+    <div class="mapcol">
+      <svg id="map" viewBox="0 0 600 600" role="group" aria-label="Positioning map: price tier from left to right, convenience from bottom to top">
+        <rect class="q-lh" x="80" y="20" width="250" height="250"/>
+        <rect class="q-hh" x="330" y="20" width="250" height="250"/>
+        <rect class="q-ll" x="80" y="270" width="250" height="250"/>
+        <rect class="q-hl" x="330" y="270" width="250" height="250"/>
+
+        <g id="wsG" hidden>
+          <rect id="wsRect" class="wsrect" x="80" y="20" width="250" height="250"/>
+          <text id="wsT1" class="wst" x="0" y="0">WHITE SPACE</text>
+          <text id="wsT2" class="wst2" x="0" y="0"></text>
+        </g>
+
+        <path class="grid" d="M330 20V520M80 270H580"/>
+        <rect class="frame" x="80" y="20" width="500" height="500"/>
+
+        <text id="ql-LH" class="ql" x="92" y="46">Budget &amp; Ready-to-Eat</text>
+        <text id="ql-HH" class="ql" x="568" y="46" text-anchor="end">Premium &amp; Ready-to-Eat</text>
+        <text id="ql-LL" class="ql" x="92" y="506">Budget &amp; High Prep</text>
+        <text id="ql-HL" class="ql" x="568" y="506" text-anchor="end">Premium &amp; High Prep</text>
+
+        <text class="ax" x="80" y="548">LOW END</text>
+        <text class="ax2" x="80" y="572">Budget-Friendly</text>
+        <text class="ax" x="580" y="548" text-anchor="end">HIGH END</text>
+        <text class="ax2" x="580" y="572" text-anchor="end">Premium</text>
+
+        <text class="ax" x="28" y="20" text-anchor="end" transform="rotate(-90 28 20)">READY-TO-EAT</text>
+        <text class="ax2" x="52" y="20" text-anchor="end" transform="rotate(-90 52 20)">Zero Prep</text>
+        <text class="ax" x="28" y="520" transform="rotate(-90 28 520)">RAW INGREDIENTS</text>
+        <text class="ax2" x="52" y="520" transform="rotate(-90 52 520)">High Prep</text>
+
+        <g id="dots"></g>
+      </svg>
+      <p id="note" aria-live="polite">Click a dot to see a note on that brand's position.</p>
+    </div>
+
+    <div class="panel">
+      <h2>Brand scores</h2>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Brand</th>
+            <th scope="col">Price Tier<small>1 Budget to 10 Premium</small></th>
+            <th scope="col">Convenience<small>1 High Prep to 10 Zero Prep</small></th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <button id="wsBtn" class="btn" type="button" aria-pressed="false">Show white space</button>
+      <p id="ws" aria-live="polite"></p>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var NS = 'http://www.w3.org/2000/svg';
+  var X0 = 80, Y0 = 20, S = 500, PAD = 28, SPAN = S - 2 * PAD, MID = 5.5;
+
+  var brands = [
+    { id: 'ba', name: 'Blue Apron', price: 6, conv: 3 },
+    { id: 'hf', name: 'Hello Fresh', price: 5, conv: 4 },
+    { id: 'ec', name: 'The Empty Cart', price: 3, conv: 8 }
+  ];
+
+  var QUADS = {
+    LH: { name: 'Budget & Ready-to-Eat', desc: 'budget price, little to no prep', x: X0, y: Y0, c: [3.25, 7.75] },
+    HH: { name: 'Premium & Ready-to-Eat', desc: 'premium price, little to no prep', x: X0 + S / 2, y: Y0, c: [7.75, 7.75] },
+    LL: { name: 'Budget & High Prep', desc: 'budget price, hands-on cooking', x: X0, y: Y0 + S / 2, c: [3.25, 3.25] },
+    HL: { name: 'Premium & High Prep', desc: 'premium price, hands-on cooking', x: X0 + S / 2, y: Y0 + S / 2, c: [7.75, 3.25] }
+  };
+
+  var selected = null;
+  var wsOn = false;
+
+  function px(v) { return X0 + PAD + (v - 1) / 9 * SPAN; }
+  function py(v) { return Y0 + S - PAD - (v - 1) / 9 * SPAN; }
+  function key(b) { return (b.price > MID ? 'H' : 'L') + (b.conv > MID ? 'H' : 'L'); }
+
+  var dotsLayer = document.getElementById('dots');
+  var rows = document.getElementById('rows');
+  var note = document.getElementById('note');
+  var wsBtn = document.getElementById('wsBtn');
+  var wsMsg = document.getElementById('ws');
+  var wsG = document.getElementById('wsG');
+  var wsRect = document.getElementById('wsRect');
+  var wsT1 = document.getElementById('wsT1');
+  var wsT2 = document.getElementById('wsT2');
+
+  brands.forEach(function (b) {
+    var g = document.createElementNS(NS, 'g');
+    g.setAttribute('class', 'dot');
+    g.setAttribute('tabindex', '0');
+    g.setAttribute('role', 'button');
+
+    var hit = document.createElementNS(NS, 'circle');
+    hit.setAttribute('class', 'hit');
+    hit.setAttribute('r', '24');
+    var main = document.createElementNS(NS, 'circle');
+    main.setAttribute('class', 'main');
+    main.setAttribute('r', '12');
+    main.style.fill = 'var(--c-' + b.id + ')';
+    var t = document.createElementNS(NS, 'text');
+    t.setAttribute('class', 'dl');
+    t.textContent = b.name;
+
+    g.appendChild(hit);
+    g.appendChild(main);
+    g.appendChild(t);
+    dotsLayer.appendChild(g);
+    b.g = g;
+    b.t = t;
+
+    g.addEventListener('click', function () { select(b); });
+    g.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(b); }
+    });
+
+    var tr = document.createElement('tr');
+    var th = document.createElement('th');
+    th.scope = 'row';
+    var sw = document.createElement('span');
+    sw.className = 'sw';
+    sw.style.background = 'var(--c-' + b.id + ')';
+    th.appendChild(sw);
+    th.appendChild(document.createTextNode(b.name));
+    tr.appendChild(th);
+
+    [['price', 'price tier'], ['conv', 'convenience']].forEach(function (f) {
+      var td = document.createElement('td');
+      var inp = document.createElement('input');
+      inp.type = 'number';
+      inp.id = f[0] + '-' + b.id;
+      inp.min = '1';
+      inp.max = '10';
+      inp.step = '1';
+      inp.inputMode = 'numeric';
+      inp.value = b[f[0]];
+      inp.setAttribute('aria-label', b.name + ' ' + f[1] + ', 1 to 10');
+      inp.addEventListener('input', function () {
+        var v = parseFloat(inp.value);
+        if (isFinite(v) && v >= 1 && v <= 10) { b[f[0]] = v; update(); }
+      });
+      inp.addEventListener('change', function () {
+        var v = parseFloat(inp.value);
+        if (!isFinite(v)) { v = b[f[0]]; }
+        v = Math.min(10, Math.max(1, v));
+        b[f[0]] = v;
+        inp.value = v;
+        update();
+      });
+      td.appendChild(inp);
+      tr.appendChild(td);
+    });
+    rows.appendChild(tr);
+  });
+
+  function select(b) {
+    selected = b;
+    update();
+  }
+
+  function whiteSpace() {
+    var counts = { LL: 0, LH: 0, HL: 0, HH: 0 };
+    brands.forEach(function (b) { counts[key(b)]++; });
+    var keys = Object.keys(counts);
+    var min = Math.min.apply(null, keys.map(function (k) { return counts[k]; }));
+    var cand = keys.filter(function (k) { return counts[k] === min; });
+    var best = cand[0], bestD = -1;
+    cand.forEach(function (k) {
+      var d = Infinity;
+      brands.forEach(function (b) {
+        var dx = b.price - QUADS[k].c[0], dy = b.conv - QUADS[k].c[1];
+        d = Math.min(d, Math.sqrt(dx * dx + dy * dy));
+      });
+      if (d > bestD) { bestD = d; best = k; }
+    });
+    return { key: best, count: min };
+  }
+
+  function update() {
+    brands.forEach(function (b) {
+      var x = px(b.price), y = py(b.conv);
+      b.g.setAttribute('transform', 'translate(' + x + ' ' + y + ')');
+      var right = x > X0 + S - 170;
+      b.t.setAttribute('x', right ? -17 : 17);
+      b.t.setAttribute('text-anchor', right ? 'end' : 'start');
+      b.t.setAttribute('y', y < Y0 + 50 ? 30 : -15);
+      b.g.setAttribute('aria-label', b.name + ', price tier ' + b.price + ', convenience ' + b.conv);
+      b.g.classList.toggle('sel', b === selected);
+    });
+
+    if (selected) {
+      note.textContent = selected.name + ': ' + QUADS[key(selected)].desc +
+        ' (price ' + selected.price + ', convenience ' + selected.conv + ').';
+    }
+
+    Object.keys(QUADS).forEach(function (k) {
+      document.getElementById('ql-' + k).classList.remove('dim');
+    });
+    if (wsOn) {
+      var w = whiteSpace();
+      var q = QUADS[w.key];
+      wsRect.setAttribute('x', q.x);
+      wsRect.setAttribute('y', q.y);
+      wsT1.setAttribute('x', q.x + S / 4);
+      wsT1.setAttribute('y', q.y + S / 4 - 4);
+      wsT2.setAttribute('x', q.x + S / 4);
+      wsT2.setAttribute('y', q.y + S / 4 + 20);
+      wsT2.textContent = q.name;
+      wsG.hidden = false;
+      document.getElementById('ql-' + w.key).classList.add('dim');
+      wsMsg.textContent = w.count === 0
+        ? 'White space: ' + q.name + '. No brand sits here yet.'
+        : 'Least crowded: ' + q.name + ' (' + w.count + ' brand' + (w.count === 1 ? '' : 's') + ').';
+    } else {
+      wsG.hidden = true;
+      wsMsg.textContent = '';
+    }
+  }
+
+  wsBtn.addEventListener('click', function () {
+    wsOn = !wsOn;
+    wsBtn.setAttribute('aria-pressed', wsOn ? 'true' : 'false');
+    wsBtn.textContent = wsOn ? 'Hide white space' : 'Show white space';
+    update();
+  });
+
+  update();
+})();
+</script>
+
+</body></html>
